@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · Keyline</title>
+    <link rel="icon" type="image/png" href="/assets/keyline-logo.png">
+    <link rel="stylesheet" href="/assets/typinggame.css?v=3">
+</head>
+<body class="auth-page">
+    <header class="site-header">
+        <div class="header-content">
+            <a class="brand" href="/">
+                <span class="brand-mark"><img src="/assets/keyline-logo.png" alt=""></span>
+                Keyline
+            </a>
+        </div>
+    </header>
+    <main class="auth-layout">
+        <section class="auth-intro" aria-labelledby="intro-title">
+            <div>
+                <h1 id="intro-title">Typing practice</h1>
+                <p>Test your typing speed and see how your best rounds rank on the leaderboard.</p>
+            </div>
+            <div class="auth-time">
+                <span>Round length</span>
+                <strong>3:00</strong>
+            </div>
+        </section>
+
+        <section class="auth-form" aria-labelledby="form-title">
+            <h2 id="form-title">Sign in</h2>
+            <p id="form-description">Enter your email and password to play.</p>
+            <form id="account-form">
+                <label for="email">Email</label>
+                <input id="email" name="email" inputmode="email" autocomplete="username" required maxlength="254">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+                <p class="form-message" id="account-message" role="status"></p>
+                <button class="primary-button" id="submit-account" type="submit">Sign in</button>
+            </form>
+            <p class="switch-account">
+                <span id="switch-prompt">New to Keyline?</span>
+                <button class="text-button" id="switch-mode" type="button">Create an account</button>
+            </p>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById("account-form");
+        const submit = document.getElementById("submit-account");
+        const switchMode = document.getElementById("switch-mode");
+        const message = document.getElementById("account-message");
+        const email = document.getElementById("email");
+        const password = document.getElementById("password");
+        let creatingAccount = false;
+
+        function showMessage(text, isError = false) {
+            message.textContent = text;
+            message.classList.toggle("error", isError);
+        }
+
+        function showForm(create) {
+            creatingAccount = create;
+            document.getElementById("form-title").textContent = create ? "Create an account" : "Sign in";
+            document.getElementById("form-description").textContent = create
+                ? "Enter your email and choose a password with at least 8 characters."
+                : "Enter your email and password to play.";
+            document.getElementById("switch-prompt").textContent = create ? "Already have an account?" : "New to Keyline?";
+            switchMode.textContent = create ? "Sign in" : "Create an account";
+            submit.textContent = create ? "Create account" : "Sign in";
+            email.type = create ? "email" : "text";
+            password.autocomplete = create ? "new-password" : "current-password";
+            password.value = "";
+            showMessage("");
+        }
+
+        switchMode.addEventListener("click", () => {
+            showForm(!creatingAccount);
+            email.focus();
+        });
+
+        async function submitAccount(event) {
+            event.preventDefault();
+            submit.disabled = true;
+            switchMode.disabled = true;
+            showMessage(creatingAccount ? "Creating account…" : "Signing in…");
+
+            try {
+                const url = creatingAccount ? "/signup" : "/login";
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: email.value, password: password.value })
+                });
+                if (response.status >= 500) {
+                    showMessage("Account service is unavailable. Try again shortly.", true);
+                    return;
+                }
+                const result = await response.json();
+                if (!response.ok) {
+                    const error = typeof result.detail === "string" ? result.detail : "Check your email and password.";
+                    showMessage(error, true);
+                    return;
+                }
+                if (creatingAccount) {
+                    showForm(false);
+                    showMessage(result.message);
+                    password.focus();
+                } else {
+                    window.location.assign("/game");
+                }
+            } catch {
+                showMessage("Could not complete the request. Try again.", true);
+            } finally {
+                submit.disabled = false;
+                switchMode.disabled = false;
+            }
+        }
+
+        form.addEventListener("submit", submitAccount);
+    </script>
+</body>
+</html>

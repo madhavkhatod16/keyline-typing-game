@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Typing Practice · Keyline</title>
+    <link rel="icon" type="image/png" href="/assets/keyline-logo.png">
+    <link rel="stylesheet" href="/assets/typinggame.css?v=3">
+    <script src="/assets/typinggame.js?v=3" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <a class="brand" href="/">
+                <span class="brand-mark"><img src="/assets/keyline-logo.png" alt=""></span>
+                Keyline
+            </a>
+            <form class="account-menu" action="/logout" method="post" id="sign-out-form">
+                <span id="player-name"></span>
+                <button class="secondary-button" type="submit">Sign out</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="practice-layout">
+        <div class="page-intro">
+            <h1>Typing practice</h1>
+            <p>Type the passage on your keyboard to start the three-minute timer.</p>
+        </div>
+
+        <div class="round-layout">
+            <section class="card practice-card" aria-labelledby="passage-title">
+                <div class="card-heading">
+                    <h2 id="passage-title">Practice passage</h2>
+                    <div class="time-left">
+                        <span>Time left</span>
+                        <strong id="time-result">3:00</strong>
+                    </div>
+                </div>
+                <progress id="time-progress" aria-label="Time remaining" value="180" max="180"></progress>
+                <p id="passage" class="passage">Loading passage…</p>
+                <p id="game-status" class="form-message" role="status"></p>
+                <button class="secondary-button" id="play-again" type="button" hidden>Play again</button>
+            </section>
+
+            <section class="card stats-card" aria-labelledby="stats-title">
+                <h2 id="stats-title">Round stats</h2>
+                <dl class="round-stats">
+                    <div class="main-stat">
+                        <dt>Words per minute</dt>
+                        <dd id="wpm-result">0</dd>
+                    </div>
+                    <div class="count-stat">
+                        <dt>Correct</dt>
+                        <dd id="correct-result">0</dd>
+                    </div>
+                    <div class="count-stat">
+                        <dt>Errors</dt>
+                        <dd id="wrong-result">0</dd>
+                    </div>
+                </dl>
+            </section>
+        </div>
+
+        <section class="card leaderboard-card" aria-labelledby="leaderboard-title">
+            <div class="card-heading">
+                <div>
+                    <h2 id="leaderboard-title">Leaderboard</h2>
+                    <p>Top 10 completed rounds</p>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Rank</th>
+                        <th scope="col">Player</th>
+                        <th scope="col">WPM</th>
+                        <th scope="col" class="wide-score">Correct</th>
+                        <th scope="col" class="wide-score">Errors</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-rows"></tbody>
+            </table>
+            <p id="leaderboard-status" class="table-message" role="status">Loading scores…</p>
+            <button class="text-button" id="retry-leaderboard" type="button" hidden>Retry leaderboard</button>
+        </section>
+    </main>
+</body>
+</html>
